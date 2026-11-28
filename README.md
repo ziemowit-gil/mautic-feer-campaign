@@ -50,12 +50,17 @@ Nazwa katalogu musi brzmieć dokładnie `FeerCampaignBundle`. Pliki 644, katalog
 Potem w panelu: **Ustawienia → Wtyczki → „FEER – Integracja SZO i SMS”**:
 
 1. Zakładka „Włączona/wyłączona”: włącz.
-2. Zakładka „Klucze” (wszystko zapisuje się zaszyfrowane):
-   - **Adres bazowy API SZO**, np. `https://szo.feer.org.pl/api/mautic` (tylko https),
-   - **Sekret HMAC** — ten sam, który zna SZO,
-   - **Adres bramki SMS** i **Token** — tylko jeśli używasz akcji SMS,
-   - **Domyślny nadawca** — do 11 znaków, zatwierdzony u operatora,
-   - **Format żądania** — „Własna bramka (JSON)” albo „SerwerSMS.pl (API v2)” (adres `https://api2.serwersms.pl/messages/send_sms.json`, token z panelu SerwerSMS: Ustawienia interfejsów → HTTPS API → Tokeny API).
+2. Zakładka „Klucze” (wszystko zapisuje się zaszyfrowane, **żadne pole nie jest wymagane** — SMS i SZO konfigurujesz niezależnie):
+   - **Format żądania bramki SMS** — domyślnie „SerwerSMS.pl (API v2)”, albo „Własna bramka (JSON)”,
+   - **Token bramki SMS** — dla SerwerSMS.pl: Panel Klienta → Ustawienia interfejsów → HTTPS API → Tokeny API,
+   - **Domyślny nadawca** — do 11 znaków, zatwierdzony w panelu SerwerSMS; puste = SMS ECO z losowego numeru,
+   - **Tryb testowy SerwerSMS** — Tak = SerwerSMS sprawdza żądanie, ale nic nie wysyła i nie pobiera opłat (na start zostaw Tak),
+   - **Adres bramki SMS** — przy SerwerSMS.pl zostaw puste (domyślnie `https://api2.serwersms.pl/messages/send_sms.json`); przy własnej bramce pełny adres https://,
+   - **Adres bazowy API SZO**, np. `https://szo.feer.org.pl/api/mautic`, i **Sekret HMAC** (ten sam, który zna SZO) — potrzebne tylko do akcji zaświadczeń i zadań.
+
+Akcja SMS bez ustawień SZO działa; akcje SZO bez adresu i sekretu nie pojawią się w kreatorze (albo zgłoszą brak ustawień w historii kontaktu).
+
+SerwerSMS a polskie znaki: z nadawcą wiadomość z polskimi znakami idzie jako SMS FULL z `utf=true` (70 znaków na część); bez nadawcy (SMS ECO) wtyczka sama zamienia ą→a, ł→l itd., bo ECO polskich znaków nie obsługuje.
 
 Akcje pojawiają się w kreatorze kampanii dopiero przy włączonej integracji.
 

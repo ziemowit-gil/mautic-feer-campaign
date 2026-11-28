@@ -19,6 +19,10 @@ class IntegrationConfig
     public const SMS_API_TOKEN      = 'sms_api_token';
     public const SMS_DEFAULT_SENDER = 'sms_default_sender';
     public const SMS_GATEWAY_FORMAT = 'sms_gateway_format';
+    public const SMS_TEST_MODE      = 'sms_test_mode';
+
+    /** Adres wysyłki SerwerSMS.pl używany, gdy przy tym formacie pole adresu jest puste. */
+    public const SERWERSMS_URL = 'https://api2.serwersms.pl/messages/send_sms.json';
 
     public const FORMAT_JSON      = 'json';
     public const FORMAT_SERWERSMS = 'serwersms';
@@ -85,6 +89,16 @@ class IntegrationConfig
      */
     public function getSmsGatewayUrl(): string
     {
+        if (self::FORMAT_SERWERSMS === $this->getSmsGatewayFormat()
+            && '' === trim((string) ($this->getKeys()[self::SMS_GATEWAY_URL] ?? ''))
+        ) {
+            if (!$this->isPublished()) {
+                throw new ConfigurationException('Integracja „FEER – Integracja SZO i SMS” jest wyłączona.');
+            }
+
+            return self::SERWERSMS_URL;
+        }
+
         return $this->requireHttpsUrl(self::SMS_GATEWAY_URL);
     }
 
@@ -105,9 +119,17 @@ class IntegrationConfig
 
     public function getSmsGatewayFormat(): string
     {
-        $format = (string) ($this->getKeys()[self::SMS_GATEWAY_FORMAT] ?? self::FORMAT_JSON);
+        $format = (string) ($this->getKeys()[self::SMS_GATEWAY_FORMAT] ?? self::FORMAT_SERWERSMS);
 
-        return self::FORMAT_SERWERSMS === $format ? self::FORMAT_SERWERSMS : self::FORMAT_JSON;
+        return self::FORMAT_JSON === $format ? self::FORMAT_JSON : self::FORMAT_SERWERSMS;
+    }
+
+    /**
+     * Tryb testowy SerwerSMS (parametr test=true: walidacja bez wysyłki i opłat).
+     */
+    public function isSmsTestMode(): bool
+    {
+        return '1' === (string) ($this->getKeys()[self::SMS_TEST_MODE] ?? '0');
     }
 
     /**

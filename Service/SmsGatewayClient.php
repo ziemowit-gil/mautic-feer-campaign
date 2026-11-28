@@ -13,11 +13,11 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /**
  * Wysyłka SMS przez własną bramkę.
  *
- * Format „json” (domyślny): POST {sms_gateway_url}, Authorization: Bearer {token},
+ * Format „json”: POST {sms_gateway_url}, Authorization: Bearer {token},
  * treść {"to": "+48…", "from": "…", "message": "…"}.
  *
- * Format „serwersms”: ten sam token Bearer, ale treść w formacie API SerwerSMS.pl v2
- * (phone, text, sender, details) — adres https://api2.serwersms.pl/messages/send_sms.json.
+ * Format „serwersms” (domyślny): ten sam token Bearer, ale treść w formacie API SerwerSMS.pl v2
+ * (phone, text, sender, details, utf, test) — adres domyślny IntegrationConfig::SERWERSMS_URL.
  */
 class SmsGatewayClient
 {
@@ -56,9 +56,27 @@ class SmsGatewayClient
         ];
 
         if (IntegrationConfig::FORMAT_SERWERSMS === $format) {
+            // Polskie znaki SerwerSMS wysyła tylko jako SMS FULL z nadawcą (utf=true, 70 znaków).
+            // Bez nadawcy idzie SMS ECO, który ich nie obsługuje — wtedy zamieniamy je na łacińskie.
+            $utf = false;
+            if (SmsText::measure($message)['unicode']) {
+                if ('' !== $from) {
+                    $utf = true;
+                } else {
+                    $message = SmsText::stripPolishDiacritics($message);
+                    $utf     = SmsText::measure($message)['unicode'];
+                }
+            }
+
             $fields = ['phone' => $to, 'text' => $message, 'details' => 'true'];
             if ('' !== $from) {
                 $fields['sender'] = $from;
+            }
+            if ($utf) {
+                $fields['utf'] = 'true';
+            }
+            if ($this->config->isSmsTestMode()) {
+                $fields['test'] = 'true';
             }
             $options['body'] = $fields; // application/x-www-form-urlencoded
         } else {
