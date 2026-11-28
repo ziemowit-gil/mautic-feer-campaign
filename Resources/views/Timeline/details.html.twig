@@ -1,0 +1,36 @@
+{# Szczegóły wpisu FEER na osi czasu kontaktu. event.extra = properties z lead_event_log. #}
+{% set extra = event.extra|default({}) %}
+{% set labels = {
+  'template_code': 'mautic.feercampaign.timeline.field.template_code',
+  'training_title': 'mautic.feercampaign.timeline.field.training_title',
+  'download_url': 'mautic.feercampaign.timeline.field.download_url',
+  'target_field': 'mautic.feercampaign.timeline.field.target_field',
+  'task_id': 'mautic.feercampaign.timeline.field.task_id',
+  'task_type': 'mautic.feercampaign.timeline.field.task_type',
+  'priority': 'mautic.feercampaign.timeline.field.priority',
+  'assignee_email': 'mautic.feercampaign.timeline.field.assignee_email',
+  'note': 'mautic.feercampaign.timeline.field.note',
+  'to': 'mautic.feercampaign.timeline.field.to',
+  'from': 'mautic.feercampaign.timeline.field.from',
+  'message': 'mautic.feercampaign.timeline.field.message',
+  'parts': 'mautic.feercampaign.timeline.field.parts',
+  'gateway_message_id': 'mautic.feercampaign.timeline.field.gateway_message_id',
+  'reason': 'mautic.feercampaign.timeline.field.reason',
+  'error': 'mautic.feercampaign.timeline.field.error'
+} %}
+<dl class="dl-horizontal small">
+  {% for key, label in labels %}
+    {% if extra[key] is defined and extra[key] is not null and extra[key] != '' %}
+      <dt>{{ label|trans }}</dt>
+      <dd>
+        {% if key == 'download_url' %}
+          <a href="{{ extra[key] }}" target="_blank" rel="noopener noreferrer">{{ extra[key] }}<span class="sr-only"> ({{ 'mautic.feercampaign.timeline.new_window'|trans }})</span></a>
+        {% elseif key == 'error' %}
+          <strong>{{ 'mautic.feercampaign.timeline.error_prefix'|trans }}</strong> {{ extra[key] }}
+        {% else %}
+          {{ extra[key]|nl2br }}
+        {% endif %}
+      </dd>
+    {% endif %}
+  {% endfor %}
+</dl>

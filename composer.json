@@ -1,0 +1,14 @@
+{
+    "name": "ziemowit-gil/mautic-feer-campaign-bundle",
+    "description": "Mautic 5/6: akcje kampanii FEER — zaświadczenia i zadania w SZO, SMS przez własną bramkę (Symfony Messenger).",
+    "type": "mautic-plugin",
+    "license": "GPL-3.0-or-later",
+    "keywords": ["mautic", "plugin", "campaign", "sms", "feer"],
+    "require": {
+        "php": ">=8.2",
+        "mautic/core-lib": "^5.0 || ^6.0"
+    },
+    "extra": {
+        "install-directory-name": "FeerCampaignBundle"
+    }
+}

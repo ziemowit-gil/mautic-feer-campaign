@@ -1,0 +1,60 @@
+{#
+  Motyw formularza akcji „Wyślij SMS przez własną bramkę”.
+  Nadpisuje wiersz pola treści (campaignevent[properties][message]) i dokłada licznik znaków.
+  Licznik liczy tak jak SmsText::measure(): alfabet GSM = 160 znaków, polskie znaki (bez transliteracji) = 70.
+#}
+{% block _campaignevent_properties_message_row %}
+  {% set counterId = id ~ '_counter' %}
+  <div class="form-group{% if not valid %} has-error{% endif %}">
+    {{ form_label(form) }}
+    {{ form_widget(form, {'attr': attr|merge({'aria-describedby': id ~ '_help ' ~ counterId})}) }}
+    <p class="help-block" id="{{ id }}_help">{{ help|trans }}</p>
+    <p class="help-block" id="{{ counterId }}" role="status" aria-live="polite" data-feer-sms-counter="{{ id }}"
+       data-label-gsm="{{ 'mautic.feercampaign.sms.counter.gsm'|trans }}"
+       data-label-unicode="{{ 'mautic.feercampaign.sms.counter.unicode'|trans }}"
+       data-label-warning="{{ 'mautic.feercampaign.sms.counter.warning'|trans }}"
+       data-label-tokens="{{ 'mautic.feercampaign.sms.counter.tokens'|trans }}"></p>
+    {{ form_errors(form) }}
+  </div>
+  <script>
+  (function () {
+    var counter = document.getElementById('{{ counterId|e('js') }}');
+    var textarea = document.getElementById('{{ id|e('js') }}');
+    if (!counter || !textarea || counter.getAttribute('data-ready')) { return; }
+    counter.setAttribute('data-ready', '1');
+
+    var form = textarea.form || document;
+    var strip = form.querySelector('[data-feer-sms-strip]');
+    var GSM = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+    var GSM_EXT = "^{}\\[~]|€";
+    var PL = {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z'};
+
+    function update() {
+      var text = textarea.value;
+      if (strip && strip.checked) {
+        text = text.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, function (c) { return PL[c]; });
+      }
+      var chars = Array.from(text), length = 0, unicode = false;
+      for (var i = 0; i < chars.length; i++) {
+        if (GSM_EXT.indexOf(chars[i]) !== -1) { length += 2; }
+        else if (GSM.indexOf(chars[i]) !== -1) { length += 1; }
+        else { unicode = true; break; }
+      }
+      if (unicode) { length = chars.length; }
+      var limit = unicode ? 70 : 160;
+      var parts = length <= limit ? 1 : Math.ceil(length / (unicode ? 67 : 153));
+      var label = unicode ? counter.getAttribute('data-label-unicode') : counter.getAttribute('data-label-gsm');
+      var msg = label.replace('%length%', length).replace('%limit%', limit).replace('%parts%', parts);
+      if (length > limit) { msg = counter.getAttribute('data-label-warning').replace('%parts%', parts) + ' ' + msg; }
+      if (text.indexOf('{contactfield=') !== -1) { msg += ' ' + counter.getAttribute('data-label-tokens'); }
+      counter.textContent = msg;
+      counter.classList.toggle('text-danger', length > limit);
+      counter.classList.toggle('text-muted', length <= limit);
+    }
+
+    textarea.addEventListener('input', update);
+    if (strip) { strip.addEventListener('change', update); }
+    update();
+  })();
+  </script>
+{% endblock %}
